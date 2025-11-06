@@ -1,0 +1,75 @@
+# Sparse-Voxel-Octree Analysis
+
+## Project Functionality
+
+This project is a real-time path tracer that renders a Sparse Voxel Octree (SVO) on the CPU. The application is built using C++ and utilizes OpenGL for displaying the rendered image, GLFW for window and input management, and ImGui for the user interface.
+
+### Core Components:
+
+*   **Sparse Voxel Octree (SVO):** The scene is represented by an SVO, a tree-like data structure that efficiently stores voxel data. In this project, the SVO is procedurally generated in the `Octree::Generate()` function. The octree is stored in a `std::vector<uint32_t>` named `_tree`.
+
+*   **CPU-Based Path Tracing:** All rendering calculations are performed on the CPU. The `Octree::DrawOctree()` function iterates through each pixel of the viewport, casts a ray, and performs path tracing to determine the color of the pixel.
+
+*   **Raymarching:** The `Octree::Raymarch()` function is used to traverse the SVO and find the intersection point of a ray with the voxels in the octree. This is a highly optimized traversal algorithm.
+
+*   **Shading Modes:** The project supports several shading modes, which can be selected through the ImGui interface:
+    *   **TRACE:** A full path tracing mode with support for multiple bounces and configurable sample counts.
+    *   **DEPTH:** Visualizes the depth of the voxels from the camera.
+    *   **DEPTH_HIT:** Visualizes the depth based on the hit point of the ray.
+    *   **DIFFUSE:** A simple diffuse shading model.
+    *   **NORMAL:** Visualizes the normals of the voxels.
+    *   **INDEX:** Visualizes the index of the intersected voxel.
+
+*   **User Interface:** The application uses ImGui to provide a user interface for adjusting various rendering parameters in real-time, such as camera position, lighting, and path tracing settings.
+
+## Capabilities and Limitations
+
+### Capabilities:
+
+*   **Real-time Rendering:** The project can render the SVO in real-time, although performance is dependent on the CPU and the complexity of the scene.
+*   **Path Tracing:** The path tracer can produce high-quality images with realistic lighting, given enough samples and bounces.
+*   **Configurable Settings:** The ImGui interface allows for real-time adjustment of various rendering parameters, making it a useful tool for learning and experimentation.
+
+### Limitations:
+
+*   **CPU-Only Rendering:** The rendering is done entirely on the CPU, which is a major performance bottleneck. Modern GPUs are much better suited for this type of parallel workload.
+*   **No Model Importing:** The project can only render a procedurally generated SVO. There is no functionality to import 3D models and voxelize them.
+*   **No Image Saving:** The rendered image cannot be saved to a file.
+*   **No Render Time Estimation:** The application does not provide an estimate of the time it will take to complete a render.
+*   **Procedural SVO:** The SVO is generated procedurally and is not loaded from a file.
+
+## Unreal Engine Implementation Guide
+
+Implementing this project in Unreal Engine would be a complex task, but it is certainly achievable. The general approach would be to integrate the SVO rendering code as a third-party library and then use Unreal Engine's rendering and UI systems to display the results.
+
+### 1. Project Setup
+
+1.  **Create a C++ Project:** Start by creating a new C++ project in Unreal Engine.
+2.  **Add as a Third-Party Library:**
+    *   Copy the `src`, `dependencies`, and `doc` directories from this project into a `ThirdParty` folder in your Unreal Engine project's root directory.
+    *   You will need to modify the project's `Build.cs` file to include the SVO library and its dependencies (like `glm`). You will also need to disable Unity builds (`bUseUnity = false;`) as the SVO code is not compatible with it.
+
+### 2. Data Integration
+
+1.  **Create an SVO Manager Class:** Create a new C++ class in Unreal Engine (e.g., `ASvoManager`) that will be responsible for managing the SVO data and rendering process.
+2.  **Instantiate the Octree:** In the `ASvoManager` class, create an instance of the `Octree` class from the SVO library.
+3.  **Expose Parameters:** Expose the rendering parameters from the `Octree` class (e.g., camera position, lighting, shading mode) as UPROPERTY() variables in the `ASvoManager` class. This will allow you to control the SVO renderer from the Unreal Engine editor and Blueprints.
+
+### 3. Rendering
+
+1.  **Create a Dynamic Texture:** In the `ASvoManager` class, create a `UTexture2D` that will be used to display the rendered image. This texture should be created with the `RF_Dynamic` flag.
+2.  **Update the Texture:** In the `Tick()` function of the `ASvoManager` class, call the `Octree::DrawOctree()` function to render the SVO to a pixel buffer. Then, update the `UTexture2D` with the contents of this buffer.
+3.  **Display the Texture:** You can display the `UTexture2D` on a material that is applied to a mesh in the scene (e.g., a plane).
+
+### 4. User Interface
+
+1.  **Replace ImGui:** The existing ImGui interface will not work in Unreal Engine. You will need to replace it with either Unreal Engine's UMG (Unreal Motion Graphics) or Slate UI framework.
+2.  **Create a UI Widget:** Create a new UMG widget that contains controls for adjusting the SVO rendering parameters (e.g., sliders, buttons).
+3.  **Link UI to SVO Manager:** In the UMG widget's event graph, link the UI controls to the corresponding UPROPERTY() variables in the `ASvoManager` class.
+
+### 5. Difficulty Assessment
+
+*   **Overall Difficulty:** High.
+*   **C++ and Build System:** This will be the most challenging part. You will need to have a good understanding of C++ and how to work with third-party libraries in Unreal Engine's build system.
+*   **Rendering:** The rendering part is also complex, as you will need to understand how to work with dynamic textures and materials in Unreal Engine.
+*   **Performance:** The biggest limitation will be performance. Since the rendering is done on the CPU, it will be very slow and will likely not be able to run in real-time at high resolutions. To achieve real-time performance, the rendering would need to be ported to the GPU using a compute shader.
